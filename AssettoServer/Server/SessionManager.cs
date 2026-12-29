@@ -199,6 +199,12 @@ public class SessionManager : BackgroundService, IHostedLifecycleService
                 }
             }
 
+            // SessionOverFlag goes back to false once the leader has finished a timed race (EndTimeMilliseconds is set then):
+            // everybody else finishes with the lap they are on, instead of driving on and passing the winner in the result
+            if (CurrentSession is { Configuration: { Type: SessionType.Race, IsTimedRace: true }, LeaderHasCompletedLastLap: true })
+            {
+                entryCarResult.HasCompletedLastLap = true;
+            }
             if (CurrentSession.SessionOverFlag)
             {
                 if (CurrentSession.Configuration is { Type: SessionType.Race, IsTimedRace: true })
