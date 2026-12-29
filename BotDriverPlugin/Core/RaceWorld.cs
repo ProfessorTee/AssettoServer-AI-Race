@@ -2284,7 +2284,7 @@ public sealed partial class RaceWorld
         float s = Line.WrapS((float)bot.Distance);
         float half = bot.Car.Width / 2;
         float allow = MathF.Max(Settings.GrassMoments ? bot.EdgeAllowance : 0, KerbAllowance(bot));
-        return Math.Clamp(offset, -Line.RoomMinusAt(s) + half - allow, Line.RoomPlusAt(s) - half + allow);
+        return ClampRoom(offset, -Line.RoomMinusAt(s) + half - allow, Line.RoomPlusAt(s) - half + allow);
     }
 
     private void UpdateTiming(RaceBot bot)

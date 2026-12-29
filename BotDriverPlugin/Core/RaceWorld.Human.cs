@@ -441,7 +441,7 @@ public sealed partial class RaceWorld
                 me.Accel = 1.5f;
                 int i = Line.IndexAt(Line.WrapS((float)me.Distance));
                 float half = me.Car.Width / 2;
-                float inside = Math.Clamp(me.Offset, -Line.RoomMinus[i] + half + 0.5f, Line.RoomPlus[i] - half - 0.5f);
+                float inside = ClampRoom(me.Offset, -Line.RoomMinus[i] + half + 0.5f, Line.RoomPlus[i] - half - 0.5f);
                 me.LateralSpeed = Math.Clamp((inside - me.Offset) * 0.8f, -1.2f, 1.2f);
                 if (MathF.Abs(me.Yaw) < 0.02f && MathF.Abs(inside - me.Offset) < 0.3f)
                 {
@@ -477,6 +477,9 @@ public sealed partial class RaceWorld
         return true;
     }
 
+    /// <summary>Clamp that survives a road narrower than the car: then the middle of what is left.</summary>
+    private static float ClampRoom(float v, float lo, float hi) => lo <= hi ? Math.Clamp(v, lo, hi) : (lo + hi) / 2;
+
     private void ClampOffsetWithAllowance(RaceBot me)
     {
         float s = Line.WrapS((float)me.Distance);
@@ -486,7 +489,7 @@ public sealed partial class RaceWorld
         // an overtake with two wheels on the grass (GrassPass)
         if (me.OvertakeTargetId >= 0) allow = MathF.Max(allow, GrassPassRoom(me) + EdgeMarginFor(me));
         float before = me.Offset;
-        float limit = Math.Clamp(me.Offset, -Line.RoomMinusAt(s) + half - allow, Line.RoomPlusAt(s) - half + allow);
+        float limit = ClampRoom(me.Offset, -Line.RoomMinusAt(s) + half - allow, Line.RoomPlusAt(s) - half + allow);
         float diff = limit - before;
         if (MathF.Abs(diff) <= 0.01f) return;
         me.ClampedAt = _now;
